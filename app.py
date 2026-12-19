@@ -370,38 +370,90 @@ class Store:
         raise RuntimeError("Gagal menyimpan karena bentrok; muat ulang lalu coba lagi")
 
 
-# ======================= aplikasi =======================
-st.markdown("""<style>
-.block-container{padding-top:1.2rem;padding-bottom:3rem}
-div[data-testid="stMetricValue"]{font-size:1.25rem}
-.kartu{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 12px;margin:6px 0}
-.kartu b{font-size:1.05rem}.mut{opacity:.7;font-size:.85rem}
-.lolos{background:#0d7680;color:#fff;border-radius:4px;padding:0 6px;font-size:.8rem;font-weight:700}
-.jual{background:#990f3d;color:#fff;border-radius:4px;padding:0 6px;font-size:.8rem;font-weight:700}
+# ======================= tampilan =======================
+C_BG, C_CARD, C_LINE, C_TXT, C_MUT = "#0b0f14", "#121922", "#1e2a37", "#e8edf2", "#8693a1"
+C_GOLD, C_UP, C_DN, C_BLUE = "#c9a54a", "#2fb5a0", "#e2556a", "#5b8def"
+
+st.markdown(f"""<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+html, body, [class*="css"], .stApp, button, input, select, textarea {{font-family:'Inter',system-ui,sans-serif!important}}
+.stApp {{background:{C_BG}}}
+header[data-testid="stHeader"] {{background:transparent}}
+#MainMenu, footer, [data-testid="stDecoration"], [data-testid="stStatusWidget"] {{visibility:hidden;height:0}}
+.block-container {{padding-top:1.1rem;padding-bottom:4rem;max-width:760px}}
+h1,h2,h3 {{letter-spacing:-.01em}}
+.t9-top {{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid {C_LINE};padding-bottom:8px;margin-bottom:12px}}
+.t9-brand {{font-weight:700;font-size:1.05rem;letter-spacing:.14em;color:{C_TXT}}}
+.t9-brand span {{color:{C_GOLD}}}
+.t9-date {{font-size:.74rem;color:{C_MUT};text-align:right}}
+.t9-kpi {{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:{C_LINE};border:1px solid {C_LINE};border-radius:10px;overflow:hidden;margin-bottom:6px}}
+.t9-kpi.two {{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.t9-kpi div {{background:{C_CARD};padding:10px 12px}}
+.t9-kpi small {{display:block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:{C_MUT}}}
+.t9-kpi b {{display:block;font-size:1.12rem;font-weight:600;color:{C_TXT};font-variant-numeric:tabular-nums;margin-top:2px}}
+.t9-kpi em {{font-style:normal;font-size:.74rem;color:{C_MUT}}}
+.t9-sec {{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:{C_GOLD};font-weight:600;margin:18px 0 8px}}
+.t9-card {{background:{C_CARD};border:1px solid {C_LINE};border-left:3px solid {C_LINE};border-radius:8px;padding:10px 12px;margin:6px 0}}
+.t9-card.ok {{border-left-color:{C_UP}}} .t9-card.sell {{border-left-color:{C_DN}}} .t9-card.on {{border-left-color:{C_GOLD}}}
+.t9-row {{display:flex;justify-content:space-between;align-items:baseline;gap:8px}}
+.t9-code {{font-weight:700;font-size:1rem;color:{C_TXT};letter-spacing:.02em}}
+.t9-px {{font-variant-numeric:tabular-nums;font-weight:600;color:{C_TXT}}}
+.t9-sub {{font-size:.78rem;color:{C_MUT};margin-top:3px;font-variant-numeric:tabular-nums}}
+.t9-chip {{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.08em;border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:2px}}
+.t9-chip.ok {{background:rgba(47,181,160,.16);color:{C_UP}}} .t9-chip.sell {{background:rgba(226,85,106,.16);color:{C_DN}}}
+.t9-chip.on {{background:rgba(201,165,74,.16);color:{C_GOLD}}} .t9-chip.off {{background:rgba(134,147,161,.14);color:{C_MUT}}}
+.t9-bar {{height:4px;background:{C_LINE};border-radius:2px;margin-top:8px;position:relative;overflow:hidden}}
+.t9-bar i {{position:absolute;left:0;top:0;bottom:0;border-radius:2px}}
+.pos {{color:{C_UP}}} .neg {{color:{C_DN}}} .gold {{color:{C_GOLD}}}
+.t9-note {{font-size:.78rem;color:{C_MUT};line-height:1.5}}
+.t9-alert {{background:rgba(226,85,106,.10);border:1px solid rgba(226,85,106,.45);border-radius:8px;padding:10px 12px;margin:6px 0;color:{C_TXT};font-size:.88rem}}
+.t9-info {{background:rgba(91,141,239,.08);border:1px solid rgba(91,141,239,.35);border-radius:8px;padding:10px 12px;margin:6px 0;color:{C_TXT};font-size:.88rem}}
+div[data-testid="stTabs"] button p {{font-size:.86rem;font-weight:600}}
+div[data-testid="stForm"] {{border:1px solid {C_LINE};background:{C_CARD};border-radius:10px}}
+.stButton button, .stFormSubmitButton button {{border-radius:6px;font-weight:600}}
+button[kind="primaryFormSubmit"] p, button[kind="primary"] p {{color:#14110a!important}}
 </style>""", unsafe_allow_html=True)
 
-st.title("TEMA9 Operasional")
+
+def kpi(items, two=False):
+    cells = "".join(f"<div><small>{a}</small><b>{b}</b>{f'<em>{c}</em>' if c else ''}</div>" for a, b, c in items)
+    st.markdown(f'<div class="t9-kpi{" two" if two else ""}">{cells}</div>', unsafe_allow_html=True)
+
+
+def sec(t):
+    st.markdown(f'<div class="t9-sec">{t}</div>', unsafe_allow_html=True)
+
+
+def card(kind, code, chip, right, sub, bar=None):
+    chip_html = f'<span class="t9-chip {chip[0]}">{chip[1]}</span>' if chip else ""
+    bar_html = ""
+    if bar is not None:
+        w, col = bar
+        bar_html = f'<div class="t9-bar"><i style="width:{max(0, min(1, w)) * 100:.0f}%;background:{col}"></i></div>'
+    st.markdown(f'<div class="t9-card {kind}"><div class="t9-row"><span class="t9-code">{code}{chip_html}</span>'
+                f'<span class="t9-px">{right}</span></div><div class="t9-sub">{sub}</div>{bar_html}</div>', unsafe_allow_html=True)
+
+
+def sg(v):
+    return "pos" if v > 0 else "neg" if v < 0 else ""
+
+
+# ---------- data ----------
 rows, warn, err, waktu = load_prices()
 D = prepare(json.dumps(rows))
 T = D["T"]; t = T - 1; CLf, PK, DDv, HIST = D["CLf"], D["PK"], D["DD"], D["HIST"]
-st.caption(f"Harga s.d. {f_tgl(D['date'][t])} · diambil {waktu} · sumber Yahoo Finance")
-if err:
-    st.warning(err)
-for w in warn[:5]:
-    st.warning("⚠ " + w)
-
 store = Store()
-if not store.ok:
-    st.info("Jurnal belum tersambung ke GitHub: isian hanya tersimpan selama halaman terbuka. Isi GITHUB_TOKEN dan GITHUB_REPO di Secrets Streamlit.")
+jurnal_err = None
 try:
     J, _ = store.load()
 except Exception as e:
-    st.error(f"Jurnal tidak bisa dibaca: {e}")
-    J = {"tx": [], "ca": [], "setelan": None}
+    jurnal_err = str(e); J = {"tx": [], "ca": [], "setelan": None}
 SET = {**DEF_SET, **(J.get("setelan") or {})}
 R = replay(D, J.get("tx", []))
 TH, CAPF, BF, SLIP, SFE, DTAX, ARMf, TRLf = (RULE[k] for k in ("TH", "CAPF", "BF", "SLIP", "SFE", "DTAX", "ARM", "TRL"))
 mode = "Senin pagi" if SET["mingguan"] else "hari bursa pertama bulan depan"
+lolos = [j for j in range(N) if HIST[t, j] and DDv[t, j] <= -TH]
+jual = [j for j in range(N) if R["ps"][j] and R["sh"][j] > 0]
 
 
 def simpan(fn, pesan, ok="Tersimpan."):
@@ -413,145 +465,149 @@ def simpan(fn, pesan, ok="Tersimpan."):
     st.rerun()
 
 
+# ---------- header ----------
+st.markdown(f'<div class="t9-top"><div class="t9-brand">TEMA<span>9</span> · OPERASIONAL</div>'
+            f'<div class="t9-date">Harga {f_tgl(D["date"][t])}<br>diambil {waktu}</div></div>', unsafe_allow_html=True)
+laba = R["E"] - R["setor"]
+kpi([("Nilai porto", f_jt(R["E"]), f'<span class="{sg(laba)}">{f_jt(laba)}</span>' if R["tx"] else "belum ada setoran"),
+     ("Kas RDN", f_jt(R["cash"]), f_pc(R["cash"] / R["E"]) + " menganggur" if R["E"] > 0 else ""),
+     ("Lolos screening", f"{len(lolos)} / {N}", ", ".join(S[j] for j in lolos) or "—")])
+if err:
+    st.markdown(f'<div class="t9-alert">{err}</div>', unsafe_allow_html=True)
+for w in warn[:5]:
+    st.markdown(f'<div class="t9-alert">⚠ {w}</div>', unsafe_allow_html=True)
+if jurnal_err:
+    st.markdown(f'<div class="t9-alert">Jurnal tidak bisa dibaca: {jurnal_err}</div>', unsafe_allow_html=True)
+elif not store.ok:
+    st.markdown('<div class="t9-info">Jurnal belum tersambung ke GitHub: isian hanya tersimpan selama halaman terbuka. Isi GITHUB_TOKEN dan GITHUB_REPO di Secrets.</div>', unsafe_allow_html=True)
+for j in jual:
+    st.markdown(f'<div class="t9-alert"><b>JUAL {S[j]} {f_num(R["sh"][j] / 100)} lot</b> di pembukaan hari bursa berikutnya — penutupan '
+                f'{f_tgl(D["date"][R["psT"][j]])} sudah ≤ 80% dari puncak {f_num(R["tp"][j])}.</div>', unsafe_allow_html=True)
 if "_flash" in st.session_state:
     m = st.session_state.pop("_flash")
     (st.error if m.startswith("❌") else st.success)(m)
 
-if st.button("🔄 Muat ulang jurnal & harga"):
-    load_prices.clear(); st.rerun()
+tabs = st.tabs(["Minggu ini", "Porto", "Jurnal", "Nyata vs backtest", "Setelan"])
 
-tabs = st.tabs(["Cek", "Order", "Porto", "Trailing", "Jurnal", "Aksi korporasi", "Nyata vs backtest", "Setelan"])
-
-# ---------- 1. cek ----------
-lolos = [j for j in range(N) if HIST[t, j] and DDv[t, j] <= -TH]
+# ---------- 1. minggu ini: order + cek ----------
 with tabs[0]:
-    st.subheader("Cek malam Minggu")
-    st.write(f"Harga penutupan **{f_tgl(D['date'][t])}**. Lolos screening: **{', '.join(S[j] for j in lolos) or 'belum ada'}**.")
-    for j in sorted(range(N), key=lambda j: DDv[t, j]):
-        px, pk = CLf[t, j], PK[t, j]; bt = pk * (1 - TH)
-        status = '<span class="lolos">LOLOS</span>' if j in lolos else f"kurang {f_pc(1 - bt / px)} lagi"
-        pegang = f" · dipegang {f_num(R['sh'][j] / 100)} lot" if R["sh"][j] > 0 else ""
-        st.markdown(f'<div class="kartu"><b>{S[j]}</b> {status}<br><span class="mut">Harga {f_num(px)} · puncak 3 th {f_num(pk)} '
-                    f'· dari puncak {f_pc(DDv[t, j])} · lolos di ≤ {f_num(math.floor(bt))}{pegang}</span></div>', unsafe_allow_html=True)
-
-# ---------- 2. order ----------
-with tabs[1]:
-    st.subheader("Order berikutnya")
-    jual = [j for j in range(N) if R["ps"][j] and R["sh"][j] > 0]
-    for j in jual:
-        st.error(f"JUAL {S[j]} {f_num(R['sh'][j] / 100)} lot di pembukaan hari bursa berikutnya — penutupan {f_tgl(D['date'][R['psT'][j]])} "
-                 f"sudah ≤ 80% dari puncak {f_num(R['tp'][j])}.")
-    E = R["E"]; kand = [j for j in lolos if not R["ps"][j]]
+    kand = [j for j in lolos if not R["ps"][j]]
+    E = R["E"]
+    sec(f"Order · {mode}")
     if not R["tx"]:
-        st.info("Belum ada setoran di jurnal. Catat setoran pertama di tab Jurnal, lalu order dihitung dari kas yang ada.")
-    jatah = R["cash"] / len(kand) if kand else 0.0
-    pakai = 0.0
-    for j in (kand if R["tx"] else []):
-        pos = R["nilai"][j]; ruang = max(0.0, CAPF * E - pos); alok = min(jatah, ruang)
-        px = CLf[t, j] * (1 + SLIP); lot = math.floor(alok / (px * 100 * (1 + BF))) if alok > 0 else 0; v = lot * 100 * px * (1 + BF)
-        pakai += v
-        c1, c2 = st.columns([3, 1])
-        c1.markdown(f'<div class="kartu"><b>{S[j]}: {f_num(lot)} lot</b> ≈ {f_jt(v)}<br><span class="mut">Perkiraan harga {f_num(CLf[t, j])} · '
-                    f'jatah kas {f_jt(alok)} · porsi sekarang {f_pc(pos / E if E > 0 else 0)} · ruang s.d. 1/3 {f_jt(ruang)}</span></div>', unsafe_allow_html=True)
-        if lot:
-            c2.button("Isi jurnal", key=f"isi{j}", on_click=lambda j=j, lot=lot: st.session_state.update(
-                {"f_jenis": "beli", "f_kode": S[j], "f_lot": int(lot), "f_harga": float(CLf[t, j]), "f_nilai": 0.0, "_hint": "isi"}))
-    if R["tx"]:
-        st.write(f"Kas di RDN **{f_jt(R['cash'])}**, total kekayaan {f_jt(E)}, batas per saham {f_jt(CAPF * E)}. "
-                 f"Eksekusi: **{mode}**, di harga pembukaan. Sisa kas setelah order ±{f_jt(R['cash'] - pakai)}.")
-        if not lolos:
-            st.write("Tidak ada saham yang lolos: kas menunggu.")
-    st.caption("Perkiraan memakai harga penutupan terakhir + selisih 0,5% + fee 0,15%. Tombol 'Isi jurnal' mengisi form di tab Jurnal; ganti harganya dengan harga yang benar-benar terisi di Stockbit.")
-
-# ---------- 3. porto ----------
-with tabs[2]:
-    st.subheader("Porto kita")
-    laba = R["E"] - R["setor"]
-    c = st.columns(2)
-    c[0].metric("Total setor bersih", f_jt(R["setor"])); c[1].metric("Nilai porto", f_jt(R["E"]))
-    c = st.columns(2)
-    c[0].metric("Laba", f_jt(laba), f_pc(laba / R["setor"]) if R["setor"] else None)
-    c[1].metric("XIRR per tahun", f_pc(R["xirr"]) if np.isfinite(R["xirr"]) else "belum")
-    c = st.columns(2)
-    c[0].metric("Kas di RDN", f_jt(R["cash"])); c[1].metric("Kas menganggur", f_pc(R["cash"] / R["E"]) if R["E"] > 0 else "–")
-    held = [j for j in range(N) if R["sh"][j] > 0 or R["real"][j] or R["div"][j]]
-    if not held:
-        st.write("Belum ada posisi.")
-    for j in held:
-        sh = R["sh"][j]; avg = R["cost"][j] / sh if sh else float("nan"); un = R["nilai"][j] - R["cost"][j]
-        st.markdown(f'<div class="kartu"><b>{S[j]}</b> · {f_num(sh / 100)} lot · porsi {f_pc(R["nilai"][j] / R["E"] if R["E"] > 0 else 0)} (batas 33,3%)<br>'
-                    f'<span class="mut">Rata-rata {f_num(avg, 1)} · harga {f_num(CLf[t, j])} · modal {f_jt(R["cost"][j])} · nilai {f_jt(R["nilai"][j])} · '
-                    f'untung/rugi {f_jt(un)} ({f_pc(un / R["cost"][j]) if R["cost"][j] else "–"}) · terealisasi {f_jt(R["real"][j])} · dividen {f_jt(R["div"][j])}</span></div>',
+        st.markdown('<div class="t9-info">Belum ada setoran. Catat setoran pertama di tab <b>Jurnal</b>, lalu order dihitung dari kas.</div>', unsafe_allow_html=True)
+    elif not kand:
+        st.markdown('<div class="t9-info">Tidak ada saham yang lolos: kas menunggu.</div>', unsafe_allow_html=True)
+    else:
+        jatah = R["cash"] / len(kand); pakai = 0.0
+        for j in kand:
+            pos = R["nilai"][j]; ruang = max(0.0, CAPF * E - pos); alok = min(jatah, ruang)
+            px = CLf[t, j] * (1 + SLIP); lot = math.floor(alok / (px * 100 * (1 + BF))) if alok > 0 else 0; v = lot * 100 * px * (1 + BF)
+            pakai += v
+            card("ok" if lot else "", S[j], ("ok", "BELI") if lot else ("off", "PORSI PENUH" if ruang < px * 100 * (1 + BF) else "KAS KURANG"), f"{f_num(lot)} lot",
+                 f"≈ {f_jt(v)} · harga {f_num(CLf[t, j])} · jatah {f_jt(alok)} · porsi {f_pc(pos / E if E > 0 else 0)} / 33,3%",
+                 (pos / (CAPF * E) if E > 0 else 0, C_GOLD))
+            if lot:
+                st.button(f"Isi jurnal: beli {S[j]} {f_num(lot)} lot", key=f"isi{j}", width="stretch",
+                          on_click=lambda j=j, lot=lot: st.session_state.update(
+                              {"f_jenis": "beli", "f_kode": S[j], "f_lot": int(lot), "f_harga": float(CLf[t, j]), "f_nilai": 0, "_hint": "isi"}))
+        st.markdown(f'<div class="t9-note">Kas {f_jt(R["cash"])} · batas per saham {f_jt(CAPF * E)} · sisa setelah order ±{f_jt(R["cash"] - pakai)}. '
+                    'Perkiraan: harga penutupan terakhir + selisih 0,5% + fee 0,15%. Setelah tombol "Isi jurnal", buka tab Jurnal dan ganti harga dengan harga terisi di Stockbit.</div>',
                     unsafe_allow_html=True)
 
-# ---------- 4. trailing ----------
-with tabs[3]:
-    st.subheader("Status trailing stop")
-    st.caption("Aktif kalau harga penutupan ≥ +30% dari harga rata-rata. Setelah aktif: jual di pembukaan besok kalau penutupan ≤ 80% dari puncak sejak aktif. Cocokkan dengan setelan Stockbit.")
-    pos = [j for j in range(N) if R["sh"][j] > 0]
-    if not pos:
-        st.write("Belum ada posisi.")
-    for j in pos:
-        avg = R["cost"][j] / R["sh"][j]; px = CLf[t, j]; g = px / avg - 1
+    sec("Screening · jarak ke batas −40%")
+    for j in sorted(range(N), key=lambda j: DDv[t, j]):
+        px, pk = CLf[t, j], PK[t, j]; bt = pk * (1 - TH); ok = j in lolos
+        pegang = f" · pegang {f_num(R['sh'][j] / 100)} lot" if R["sh"][j] > 0 else ""
+        card("ok" if ok else "", S[j], ("ok", "LOLOS") if ok else ("off", f"KURANG {f_pc(1 - bt / px)}"), f_num(px),
+             f"dari puncak <span class='{sg(DDv[t, j])}'>{f_pc(DDv[t, j])}</span> · puncak 3 th {f_num(pk)} · lolos ≤ {f_num(math.floor(bt))}{pegang}",
+             (-DDv[t, j] / TH, C_UP if ok else C_MUT))
+
+# ---------- 2. porto + trailing ----------
+with tabs[1]:
+    sec("Ringkasan")
+    kpi([("Total setor", f_jt(R["setor"]), ""), ("Nilai porto", f_jt(R["E"]), ""),
+         ("Laba", f'<span class="{sg(laba)}">{f_jt(laba)}</span>', f_pc(laba / R["setor"]) if R["setor"] else ""),
+         ("XIRR / tahun", f_pc(R["xirr"]) if np.isfinite(R["xirr"]) else "belum", "mulai dihitung setelah 30 hari"),
+         ("Kas RDN", f_jt(R["cash"]), ""), ("Menganggur", f_pc(R["cash"] / R["E"]) if R["E"] > 0 else "—", "")], two=True)
+    sec("Posisi & trailing stop")
+    pos_ = [j for j in range(N) if R["sh"][j] > 0]
+    if not pos_:
+        st.markdown('<div class="t9-note">Belum ada posisi.</div>', unsafe_allow_html=True)
+    for j in sorted(pos_, key=lambda j: -R["nilai"][j]):
+        sh = R["sh"][j]; avg = R["cost"][j] / sh; px = CLf[t, j]; un = R["nilai"][j] - R["cost"][j]; g = px / avg - 1
         if R["ps"][j]:
-            s = f'<span class="jual">JUAL besok</span> · puncak {f_num(R["tp"][j])} · harga jual {f_num(R["tp"][j] * TRLf)}'
+            kind, chip, ts = "sell", ("sell", "JUAL BESOK"), f"puncak {f_num(R['tp'][j])} · jual ≤ {f_num(R['tp'][j] * TRLf)}"
         elif R["armed"][j]:
             stp = R["tp"][j] * TRLf
-            s = f'<span class="lolos">AKTIF</span> · puncak {f_num(R["tp"][j])} · harga jual {f_num(stp)} · jarak {f_pc(stp / px - 1)}'
+            kind, chip, ts = "on", ("on", "TRAILING AKTIF"), f"puncak {f_num(R['tp'][j])} · jual ≤ {f_num(stp)} ({f_pc(stp / px - 1)})"
         else:
-            s = f"belum aktif · aktif di ≥ {f_num(math.ceil(avg * ARMf))}"
-        st.markdown(f'<div class="kartu"><b>{S[j]}</b> {f_pc(g)} dari rata-rata {f_num(avg, 1)} (harga {f_num(px)})<br><span class="mut">{s}</span></div>', unsafe_allow_html=True)
+            kind, chip, ts = "", ("off", "BELUM AKTIF"), f"aktif di ≥ {f_num(math.ceil(avg * ARMf))} (+30%)"
+        card(kind, S[j], chip, f'<span class="{sg(un)}">{f_pc(g)}</span>',
+             f"{f_num(sh / 100)} lot · rata-rata {f_num(avg, 1)} · harga {f_num(px)} · nilai {f_jt(R['nilai'][j])} "
+             f"(<span class='{sg(un)}'>{f_jt(un)}</span>)<br>porsi {f_pc(R['nilai'][j] / R['E'] if R['E'] > 0 else 0)} / 33,3% · {ts}",
+             (R["nilai"][j] / (CAPF * R["E"]) if R["E"] > 0 else 0, C_GOLD))
+    done = [j for j in range(N) if R["real"][j] or R["div"][j]]
+    if done:
+        sec("Laba terealisasi & dividen")
+        kpi([(S[j], f'<span class="{sg(R["real"][j] + R["div"][j])}">{f_jt(R["real"][j] + R["div"][j])}</span>',
+              f"jual {f_jt(R['real'][j])} · div {f_jt(R['div'][j])}") for j in done], two=True)
+    st.markdown('<div class="t9-note" style="margin-top:10px">Trailing stop aktif kalau penutupan ≥ +30% dari harga rata-rata; setelah aktif, jual di pembukaan besok kalau penutupan ≤ 80% dari puncak sejak aktif. Cocokkan dengan setelan di Stockbit.</div>', unsafe_allow_html=True)
 
-# ---------- 5. jurnal ----------
-with tabs[4]:
-    st.subheader("Jurnal transaksi & setoran")
+# ---------- 3. jurnal + aksi korporasi ----------
+with tabs[2]:
     if st.session_state.pop("_hint", None) == "isi":
-        st.info("Form sudah terisi dari tab Order. Ganti harga dengan harga yang benar-benar terisi di Stockbit.")
-    for k, v in {"f_jenis": "setor", "f_kode": S[0], "f_lot": 0, "f_harga": 0.0, "f_nilai": 0.0, "f_cat": ""}.items():
+        st.markdown('<div class="t9-info">Form terisi dari order. Ganti harga dengan harga yang benar-benar terisi di Stockbit.</div>', unsafe_allow_html=True)
+    sec("Catat transaksi")
+    for k, v in {"f_jenis": "setor", "f_kode": S[0], "f_lot": 0, "f_harga": 0.0, "f_nilai": 0, "f_juta": 0.0, "f_cat": ""}.items():
         st.session_state.setdefault(k, v)
     jenis = st.selectbox("Jenis", list(JENIS), format_func=JENIS.get, key="f_jenis")
     saham = jenis in ("beli", "jual", "dividen")
-    with st.form("txf", clear_on_submit=False):
+    with st.form("txf"):
         tgl = st.date_input("Tanggal", value=datetime.now(WIB).date(), format="DD/MM/YYYY")
         if saham:
             kode = st.selectbox("Saham", S, key="f_kode")
             c = st.columns(2)
             lot = c[0].number_input("Lot", min_value=0, step=1, key="f_lot")
-            harga = c[1].number_input("Dividen per saham (Rp)" if jenis == "dividen" else "Harga per saham (Rp)", min_value=0.0, step=5.0, key="f_harga")
+            harga = c[1].number_input("Dividen / saham (Rp)" if jenis == "dividen" else "Harga / saham (Rp)", min_value=0.0, step=5.0, format="%g", key="f_harga")
+            nilai = st.number_input({"beli": "Total dibayar (Rp) · 0 = otomatis + fee 0,15%", "jual": "Total diterima (Rp) · 0 = otomatis − fee 0,25%",
+                                     "dividen": "Dividen bersih (Rp) · 0 = otomatis − pajak 10%"}[jenis], min_value=0, step=1000, format="%d", key="f_nilai")
         else:
             kode, lot, harga = None, 0, 0.0
-        nilai_l = {"beli": "Total dibayar termasuk fee (Rp) — 0 = hitung otomatis", "jual": "Total diterima setelah fee (Rp) — 0 = hitung otomatis",
-                   "dividen": "Dividen bersih diterima (Rp) — 0 = hitung otomatis"}.get(jenis, "Nilai (Rp)")
-        nilai = st.number_input(nilai_l, min_value=0.0, step=100000.0, key="f_nilai")
+            nilai = st.number_input("Nilai (Rp juta) · contoh 3 = Rp3.000.000", min_value=0.0, step=0.5, format="%g", key="f_juta") * 1e6
         cat = st.text_input("Catatan (boleh kosong)", max_chars=200, key="f_cat")
-        kirim = st.form_submit_button("Simpan", type="primary")
+        kirim = st.form_submit_button("Simpan", type="primary", width="stretch")
     if kirim:
         auto = {"beli": lot * 100 * harga * (1 + BF), "jual": lot * 100 * harga * (1 - SFE), "dividen": lot * 100 * harga * (1 - DTAX)}.get(jenis, 0)
-        v = nilai if nilai > 0 else round(auto)
+        v = float(nilai) if nilai > 0 else round(auto)
         salah = None
         if saham and (lot < 1 or harga <= 0):
             salah = "Isi lot dan harga."
         elif jenis == "jual" and lot * 100 > R["sh"][S.index(kode)]:
             salah = f"Lot jual lebih besar dari yang dipegang ({f_num(R['sh'][S.index(kode)] / 100)} lot)."
         elif v <= 0:
-            salah = "Isi nilai (Rp)."
+            salah = "Isi nilai."
         if salah:
             st.error(salah)
         else:
             doc = {"id": uuid.uuid4().hex[:12], "tgl": tgl.isoformat(), "jenis": jenis, "nilai": float(v), "catatan": cat.strip(), "ts": time.time()}
             if saham:
                 doc.update(kode=kode, lot=int(lot), harga=float(harga))
-            for k in ("f_lot", "f_harga", "f_nilai", "f_cat"):
+            for k in ("f_lot", "f_harga", "f_nilai", "f_juta", "f_cat"):
                 st.session_state.pop(k, None)
             simpan(lambda d: d.setdefault("tx", []).append(doc), f"{JENIS[jenis]} {doc.get('kode', '')} {doc['tgl']}",
                    f"Tersimpan: {JENIS[jenis]} {doc.get('kode', '')} {f_rp(v)}.")
-    st.caption("Nilai otomatis: beli + fee 0,15%, jual − fee 0,25%, dividen − pajak 10%. Kalau angka di Stockbit beda, isi angka dari Stockbit.")
+
     tx = list(reversed(R["tx"]))
-    st.write(f"{len(tx)} catatan." + (f" {R['future']} transaksi bertanggal setelah data harga terakhir." if R["future"] else "")
-             + (f" ⚠ {len(R['bad'])} catatan jual/beli tidak cocok; periksa lagi." if R["bad"] else ""))
+    sec(f"Riwayat · {len(tx)} catatan")
+    if R["future"]:
+        st.markdown(f'<div class="t9-note">{R["future"]} transaksi bertanggal setelah data harga terakhir.</div>', unsafe_allow_html=True)
+    if R["bad"]:
+        st.markdown(f'<div class="t9-alert">{len(R["bad"])} catatan jual/beli tidak cocok; periksa lagi.</div>', unsafe_allow_html=True)
     if tx:
         df = pd.DataFrame([{"Tanggal": x["tgl"], "Jenis": JENIS.get(x["jenis"], x["jenis"]), "Saham": x.get("kode", ""),
-                            "Lot": f_num(x["lot"]) if x.get("lot") else "", "Harga": f_num(x["harga"], 2 if x["harga"] % 1 else 0) if x.get("harga") else "", "Nilai": f_rp(x["nilai"]), "Catatan": x.get("catatan", "")} for x in tx])
+                            "Lot": f_num(x["lot"]) if x.get("lot") else "", "Harga": f_num(x["harga"], 2 if x["harga"] % 1 else 0) if x.get("harga") else "",
+                            "Nilai": f_rp(x["nilai"]), "Catatan": x.get("catatan", "")} for x in tx])
         st.dataframe(df, hide_index=True, width="stretch", height=min(420, 38 + 35 * len(df)))
         with st.expander("Hapus catatan"):
             lab = {x["id"]: f'{x["tgl"]} · {JENIS.get(x["jenis"])} {x.get("kode", "")} {f_rp(x["nilai"])}' for x in tx if "id" in x}
@@ -560,69 +616,84 @@ with tabs[4]:
             if st.button("Hapus", disabled=not yakin):
                 simpan(lambda d: d.update(tx=[x for x in d.get("tx", []) if x.get("id") != pilih]), f"hapus {lab[pilih]}", "Catatan dihapus.")
 
-# ---------- 6. aksi korporasi ----------
-with tabs[5]:
-    st.subheader("Catatan aksi korporasi")
-    st.caption("Catat setiap aksi korporasi di 9 saham, lalu kabari Claude supaya puncak 3 tahun dan datanya disesuaikan.")
-    with st.form("caf", clear_on_submit=True):
-        c = st.columns(2)
-        ctgl = c[0].date_input("Tanggal ex", value=datetime.now(WIB).date(), format="DD/MM/YYYY")
-        ckode = c[1].selectbox("Saham", S)
-        cjen = st.selectbox("Jenis", ["Stock split", "Reverse split", "Right issue", "Spin-off", "Merger", "Dividen saham", "Lainnya"])
-        crs = st.text_input("Rasio / rincian", max_chars=100, placeholder="mis. 1:5 atau 10:3 @ Rp500")
-        ccat = st.text_input("Catatan", max_chars=200)
-        if st.form_submit_button("Simpan catatan"):
-            doc = {"id": uuid.uuid4().hex[:12], "tgl": ctgl.isoformat(), "kode": ckode, "jenis": cjen, "rasio": crs.strip(), "catatan": ccat.strip(), "ts": time.time()}
-            simpan(lambda d: d.setdefault("ca", []).append(doc), f"CA {ckode} {cjen}")
+    sec("Aksi korporasi")
+    with st.expander("Catat aksi korporasi baru"):
+        with st.form("caf", clear_on_submit=True):
+            c = st.columns(2)
+            ctgl = c[0].date_input("Tanggal ex", value=datetime.now(WIB).date(), format="DD/MM/YYYY")
+            ckode = c[1].selectbox("Saham", S)
+            cjen = st.selectbox("Jenis", ["Stock split", "Reverse split", "Right issue", "Spin-off", "Merger", "Dividen saham", "Lainnya"])
+            crs = st.text_input("Rasio / rincian", max_chars=100, placeholder="mis. 1:5 atau 10:3 @ Rp500")
+            ccat = st.text_input("Catatan", max_chars=200)
+            if st.form_submit_button("Simpan catatan", width="stretch"):
+                doc = {"id": uuid.uuid4().hex[:12], "tgl": ctgl.isoformat(), "kode": ckode, "jenis": cjen, "rasio": crs.strip(), "catatan": ccat.strip(), "ts": time.time()}
+                simpan(lambda d: d.setdefault("ca", []).append(doc), f"CA {ckode} {cjen}")
     ca = sorted(J.get("ca", []), key=lambda x: x["tgl"], reverse=True)
+    if not ca:
+        st.markdown('<div class="t9-note">Belum ada catatan. Setiap ada aksi korporasi di 9 saham, catat di sini lalu kabari Claude supaya puncak 3 tahun disesuaikan.</div>', unsafe_allow_html=True)
+    for x in ca:
+        card("on", x["kode"], ("on", x["jenis"].upper()), x["tgl"], f"{x.get('rasio') or '—'} · {x.get('catatan') or ''}")
     if ca:
-        st.dataframe(pd.DataFrame([{"Tanggal ex": x["tgl"], "Saham": x["kode"], "Jenis": x["jenis"], "Rasio": x["rasio"], "Catatan": x["catatan"]} for x in ca]),
-                     hide_index=True, width="stretch")
-        with st.expander("Hapus catatan CA"):
+        with st.expander("Hapus catatan aksi korporasi"):
             lab = {x["id"]: f'{x["tgl"]} · {x["kode"]} {x["jenis"]}' for x in ca}
             pilih = st.selectbox("Pilih", list(lab), format_func=lab.get, key="cadel")
             if st.button("Hapus catatan CA", disabled=not st.checkbox("Ya, hapus", key="cayakin")):
                 simpan(lambda d: d.update(ca=[x for x in d.get("ca", []) if x.get("id") != pilih]), "hapus CA", "Catatan dihapus.")
 
-# ---------- 7. nyata vs backtest ----------
-with tabs[6]:
-    st.subheader("Nyata vs backtest")
+# ---------- 4. nyata vs backtest ----------
+with tabs[3]:
     sets = [(ymd(x["tgl"]), x["nilai"] if x["jenis"] == "setor" else -x["nilai"]) for x in R["tx"] if x["jenis"] in ("setor", "tarik")]
     if not sets or not R["curve"]:
-        st.write("Muncul setelah ada setoran dan minimal satu hari data harga sesudahnya.")
+        st.markdown('<div class="t9-info">Muncul setelah ada setoran dan minimal satu hari data harga sesudahnya.</div>', unsafe_allow_html=True)
     else:
         b = sim(D, sets[0][0], sets, SET["mingguan"])
-        st.caption(f"Backtest memakai setoran yang sama persis dengan jurnal, aturan dijalankan sempurna ({'cek tiap Senin' if SET['mingguan'] else 'cek awal bulan'}), "
-                   "harga beli = pembukaan + 0,5%. Selisih besar artinya eksekusi menyimpang dari aturan, atau ada aksi korporasi yang belum disesuaikan.")
         gap = R["E"] - b["E"]
-        c = st.columns(2)
-        c[0].metric("Nilai nyata", f_jt(R["E"])); c[1].metric("Nilai backtest", f_jt(b["E"]))
-        st.metric("Selisih", f_jt(gap), f_pc(gap / b["E"]) if b["E"] else None)
+        sec("Eksekusi vs aturan sempurna")
+        kpi([("Nilai nyata", f_jt(R["E"]), ""), ("Backtest", f_jt(b["E"]), ""),
+             ("Selisih", f'<span class="{sg(gap)}">{f_jt(gap)}</span>', f_pc(gap / b["E"]) if b["E"] else "")])
         a = pd.DataFrame(R["curve"], columns=["d", "Porto nyata", "Total setoran"])
         bb = pd.DataFrame(b["curve"], columns=["d", "Backtest", "_"])
         g = a.merge(bb[["d", "Backtest"]], on="d", how="outer").sort_values("d")
         g["Tanggal"] = pd.to_datetime(g["d"].astype(str), format="%Y%m%d")
-        g = g.set_index("Tanggal")[["Porto nyata", "Backtest", "Total setoran"]] / 1e6
-        st.line_chart(g, color=["#0d7680", "#a86b00", "#990f3d"], y_label="Rp juta")
+        for k in ("Porto nyata", "Backtest", "Total setoran"):
+            g[k] = g[k] / 1e6
+        import altair as alt
+        L = g.melt(id_vars="Tanggal", value_vars=["Total setoran", "Backtest", "Porto nyata"], var_name="Garis", value_name="Rp juta").dropna()
+        dom = ["Porto nyata", "Backtest", "Total setoran"]
+        ch = alt.Chart(L).mark_line(interpolate="step-after").encode(
+            x=alt.X("Tanggal:T", title=None, axis=alt.Axis(format="%b %y", labelColor=C_MUT, gridColor=C_LINE, domainColor=C_LINE, tickColor=C_LINE)),
+            y=alt.Y("Rp juta:Q", title="Rp juta", axis=alt.Axis(labelColor=C_MUT, titleColor=C_MUT, gridColor=C_LINE, domainColor=C_LINE)),
+            color=alt.Color("Garis:N", scale=alt.Scale(domain=dom, range=[C_UP, C_GOLD, C_DN]),
+                            legend=alt.Legend(orient="bottom", title=None, labelColor=C_TXT)),
+            strokeDash=alt.StrokeDash("Garis:N", scale=alt.Scale(domain=dom, range=[[1, 0], [6, 4], [1, 0]]), legend=None),
+            strokeWidth=alt.StrokeWidth("Garis:N", scale=alt.Scale(domain=dom, range=[2.4, 1.6, 1.4]), legend=None),
+            order=alt.Order("Garis:N", sort="ascending"),
+            tooltip=[alt.Tooltip("Tanggal:T", format="%d %b %Y"), "Garis:N", alt.Tooltip("Rp juta:Q", format=",.2f")],
+        ).properties(height=260, background=C_CARD).configure_view(strokeWidth=0)
+        st.altair_chart(ch, width="stretch")
         nb = sum(1 for x in R["tx"] if x["jenis"] == "beli"); nj = sum(1 for x in R["tx"] if x["jenis"] == "jual")
         rows_ = [["Total setor bersih", f_jt(R["setor"]), f_jt(b["tot"])], ["Nilai porto", f_jt(R["E"]), f_jt(b["E"])],
                  ["Laba", f_jt(R["E"] - R["setor"]), f_jt(b["E"] - b["tot"])],
                  ["XIRR per tahun", f_pc(R["xirr"]) if np.isfinite(R["xirr"]) else "belum", f_pc(b["xirr"]) if np.isfinite(b["xirr"]) else "belum"],
-                 ["Kas di RDN", f_jt(R["cash"]), f_jt(b["cash"])], ["Transaksi beli / jual", f"{nb} / {nj}", f"{b['nb']} / {b['nj']}"]]
+                 ["Kas RDN", f_jt(R["cash"]), f_jt(b["cash"])], ["Transaksi beli / jual", f"{nb} / {nj}", f"{b['nb']} / {b['nj']}"]]
         rows_ += [[f"{S[j]} (lot)", f_num(R["sh"][j] / 100), f_num(b["lot"][j])] for j in range(N) if R["sh"][j] > 0 or b["lot"][j] > 0]
         st.dataframe(pd.DataFrame(rows_, columns=["Ukuran", "Nyata", "Backtest"]), hide_index=True, width="stretch")
+        st.markdown(f'<div class="t9-note">Backtest memakai setoran yang sama persis dengan jurnal dan aturan yang dijalankan sempurna '
+                    f'({"cek tiap Senin" if SET["mingguan"] else "cek awal bulan"}, harga beli = pembukaan + 0,5%). Selisih besar artinya eksekusi menyimpang dari aturan, '
+                    'atau ada aksi korporasi yang belum disesuaikan.</div>', unsafe_allow_html=True)
 
-# ---------- 8. setelan ----------
-with tabs[7]:
-    st.subheader("Setelan")
+# ---------- 5. setelan ----------
+with tabs[4]:
+    sec("Rencana setoran & waktu cek")
     with st.form("setf"):
         mg = st.radio("Waktu cek beli", [True, False], index=0 if SET["mingguan"] else 1,
                       format_func=lambda v: "Tiap Senin (hari bursa pertama tiap minggu)" if v else "Hanya hari bursa pertama tiap bulan")
-        bul = st.number_input("Setoran bulanan (Rp)", min_value=0.0, step=500000.0, value=float(SET["bulanan"]))
-        jan = st.number_input("Tambahan Januari, mulai tahun ke-2 (Rp)", min_value=0.0, step=1000000.0, value=float(SET["jan"]))
-        jul = st.number_input("Tambahan Juli, mulai tahun ke-2 (Rp)", min_value=0.0, step=1000000.0, value=float(SET["juli"]))
-        if st.form_submit_button("Simpan setelan"):
-            simpan(lambda d: d.update(setelan={"mingguan": mg, "bulanan": bul, "jan": jan, "juli": jul}), "setelan")
+        bul = st.number_input("Setoran bulanan (Rp juta)", min_value=0.0, step=0.5, format="%g", value=float(SET["bulanan"]) / 1e6)
+        c = st.columns(2)
+        jan = c[0].number_input("Tambahan Januari (Rp juta)", min_value=0.0, step=1.0, format="%g", value=float(SET["jan"]) / 1e6)
+        jul = c[1].number_input("Tambahan Juli (Rp juta)", min_value=0.0, step=1.0, format="%g", value=float(SET["juli"]) / 1e6)
+        if st.form_submit_button("Simpan setelan", width="stretch"):
+            simpan(lambda d: d.update(setelan={"mingguan": mg, "bulanan": bul * 1e6, "jan": jan * 1e6, "juli": jul * 1e6}), "setelan")
     s1 = next((x for x in R["tx"] if x["jenis"] == "setor"), None)
     if s1:
         d0 = ymd(s1["tgl"]); y0, m0 = d0 // 10000, d0 // 100 % 100
@@ -631,9 +702,12 @@ with tabs[7]:
             y, m = y + 1, 1
         idx = (y * 12 + m) - (y0 * 12 + m0)
         v = SET["bulanan"] + (SET["jan"] if idx >= 12 and m == 1 else 0) + (SET["juli"] if idx >= 12 and m == 7 else 0)
-        st.write(f"Mulai {f_tgl(d0)}. Setoran berikutnya (awal {BULAN[m - 1]} {y}): **{f_rp(v)}**.")
+        kpi([("Mulai", f_tgl(d0), ""), (f"Setoran awal {BULAN[m - 1]} {y}", f_rp(v), "")], two=True)
     elif not J.get("setelan"):
-        st.caption("Belum disimpan; angka di atas bawaan.")
-    st.caption("Aturan terkunci: beli hanya saham ≥40% di bawah puncak 3 tahun, kas dibagi rata ke saham yang lolos, maksimal 1/3 total kekayaan per saham. "
-               "Trailing stop aktif di +30% dari harga rata-rata, jual saat penutupan ≤ 80% dari puncak. Fee beli 0,15%, fee jual 0,25%. "
-               "Puncak ADRO dihitung sejak spin-off AADI (5 Des 2024).")
+        st.markdown('<div class="t9-note">Belum disimpan; angka di atas bawaan. Tambahan Januari dan Juli berlaku mulai tahun ke-2.</div>', unsafe_allow_html=True)
+    sec("Aturan terkunci")
+    st.markdown('<div class="t9-note">Beli hanya saham ≥40% di bawah puncak 3 tahun · kas dibagi rata ke saham yang lolos · maksimal 1/3 total kekayaan per saham · '
+                'trailing stop aktif di +30% dari harga rata-rata, jual saat penutupan ≤ 80% dari puncak · fee beli 0,15%, jual 0,25% · '
+                'puncak ADRO dihitung sejak spin-off AADI (5 Des 2024).</div>', unsafe_allow_html=True)
+    if st.button("🔄 Muat ulang harga & jurnal", width="stretch"):
+        load_prices.clear(); st.rerun()
