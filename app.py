@@ -415,6 +415,31 @@ button[kind="primaryFormSubmit"] p, button[kind="primary"] p {{color:#14110a!imp
 </style>""", unsafe_allow_html=True)
 
 
+# ---------- kunci kode sandi ----------
+def _sandi():
+    try:
+        return str(st.secrets.get("APP_PASSWORD", "") or "")
+    except Exception:
+        return ""
+
+
+if not st.session_state.get("_auth"):
+    st.markdown('<div class="t9-top"><div class="t9-brand">TEMA<span>9</span> · OPERASIONAL</div><div class="t9-date">Akses terbatas</div></div>', unsafe_allow_html=True)
+    kunci = _sandi()
+    if not kunci:
+        st.markdown('<div class="t9-alert">Kode sandi belum diatur. Tambahkan baris <b>APP_PASSWORD = "..."</b> di Secrets Streamlit.</div>', unsafe_allow_html=True)
+        st.stop()
+    with st.form("masuk"):
+        pw = st.text_input("Kode sandi", type="password")
+        if st.form_submit_button("Masuk", type="primary", width="stretch"):
+            import hmac
+            if hmac.compare_digest(pw.strip().encode(), kunci.strip().encode()):
+                st.session_state["_auth"] = True
+                st.rerun()
+            st.markdown('<div class="t9-alert">Kode sandi salah.</div>', unsafe_allow_html=True)
+    st.stop()
+
+
 def kpi(items, two=False):
     cells = "".join(f"<div><small>{a}</small><b>{b}</b>{f'<em>{c}</em>' if c else ''}</div>" for a, b, c in items)
     st.markdown(f'<div class="t9-kpi{" two" if two else ""}">{cells}</div>', unsafe_allow_html=True)
@@ -711,3 +736,5 @@ with tabs[4]:
                 'puncak ADRO dihitung sejak spin-off AADI (5 Des 2024).</div>', unsafe_allow_html=True)
     if st.button("🔄 Muat ulang harga & jurnal", width="stretch"):
         load_prices.clear(); st.rerun()
+    if st.button("🔒 Keluar (kunci aplikasi)", width="stretch"):
+        st.session_state.pop("_auth", None); st.rerun()
